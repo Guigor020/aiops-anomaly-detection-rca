@@ -9,7 +9,6 @@
 ![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800.svg)
 
 ## 📌 Project Overview
-<img width="676" height="385" alt="Screenshot 2026-12-06 234335" src="https://github.com/user-attachments/assets/3a2429e0-f5b2-43a7-9812-326bea3b90fc" />
 
 Modern IT and telecom infrastructures generate massive volumes of telemetry data. Traditional monitoring approaches—often siloed and reliant on static thresholds—struggle to detect gradual performance drifts and trigger severe **Alert Fatigue**, driving up Mean Time to Resolution (**MTTR**).
 
@@ -21,9 +20,7 @@ Developed as part of a **Master's Thesis in Data Science & Artificial Intelligen
 ---
 
 ## 🏗️ Technical Architecture (5 Layers)
-
-![Global Architecture](docs/architecture_5_couches.png)
-
+<img width="676" height="385" alt="Screenshot 2026-12-06 234335" src="https://github.com/user-attachments/assets/3a2429e0-f5b2-43a7-9812-326bea3b90fc" />
 | Layer | Technology | Role in the Pipeline |
 | :--- | :--- | :--- |
 | **1. Collection & Standardization** | **OpenTelemetry Collector** | Unified ingestion (`mysql`, `hostmetrics`, `filelog` for slow & error logs) in **OTLP/JSON** format every 30s. |
