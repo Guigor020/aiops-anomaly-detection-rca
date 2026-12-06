@@ -1,4 +1,4 @@
-# 🔍 Approche AIOps pour l'Observabilité des Bases de Données : Détection d'Anomalies & Corrélation Multi-Sources (RCA)
+# 🔍 AIOps Approach for Database Observability: Intelligent Anomaly Detection & Multi-Source Correlation (RCA)
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Isolation%20Forest-orange.svg)
@@ -7,79 +7,79 @@
 ![ClickHouse](https://img.shields.io/badge/ClickHouse-Data%20Lakehouse-yellow.svg)
 ![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800.svg)
 
-## 📌 Contexte du projet
+## 📌 Project Overview
 
-Les infrastructures IT et Télécoms modernes génèrent un volume massif de données de télémétrie. Les approches de supervision traditionnelles, souvent cloisonnées et basées sur des seuils statiques, peinent à détecter les dérives progressives et génèrent une forte **fatigue des alertes (*Alert Fatigue*)**, allongeant le temps moyen de résolution des incidents (**MTTR**).
+Modern IT and telecom infrastructures generate massive volumes of telemetry data. Traditional monitoring approaches—often siloed and reliant on static thresholds—struggle to detect gradual performance drifts and trigger severe **Alert Fatigue**, driving up Mean Time to Resolution (**MTTR**).
 
-Ce projet — réalisé dans le cadre d'un **Mémoire de Fin d'Études en Data Science & Intelligence Artificielle** (Université Mundiapolis) — implémente une **architecture AIOps modulaire en 5 couches** appliquée aux serveurs de bases de données (**MySQL**), combinant :
-1. **Unification des données** (métriques système/SGBD + journaux d'erreurs et requêtes lentes).
-2. **Détection d'anomalies non supervisée** par *Isolation Forest* avec calibration statistique du seuil.
-3. **Corrélation temporelle différée** pour qualifier automatiquement la cause racine probable (**RCA**).
+Developed as part of a **Master's Thesis in Data Science & Artificial Intelligence** (Université Mundiapolis), this project implements a **modular five-layer AIOps architecture** tailored for database servers (**MySQL**), combining:
+1. **Unified Telemetry Ingestion** (system/DBMS metrics + error logs and slow query logs).
+2. **Unsupervised Anomaly Detection** using *Isolation Forest* with statistical threshold calibration.
+3. **Delayed Temporal Correlation** to automatically identify probable root causes (**RCA**).
 
 ---
 
-## 🏗️ Architecture Technique (5 Couches)
+## 🏗️ Technical Architecture (5 Layers)
 
-![Architecture Globale](docs/architecture_5_couches.png)
+![Global Architecture](docs/architecture_5_couches.png)
 
-| Couche | Technologie | Rôle dans le pipeline |
+| Layer | Technology | Role in the Pipeline |
 | :--- | :--- | :--- |
-| **1. Collecte & Standardisation** | **OpenTelemetry Collector** | Collecte unifiée (`mysql`, `hostmetrics`, `filelog` slow/error logs) au format **OTLP/JSON** toutes les 30s. |
-| **2. Streaming** | **Apache Kafka (KRaft)** | Bus d'événements sans ZooKeeper (`aiops-metrics`, `aiops-logs`) assurant le *backpressure management*. |
-| **3. Stockage (Lakehouse)** | **ClickHouse** | Stockage orienté colonnes (`MergeTree`) centralisant séries temporelles et logs dans un référentiel unique (`aiops`). |
-| **4. Intelligence & RCA** | **Python, Pandas, Scikit-Learn** | Pré-traitement temps réel, inférence **Isolation Forest** (`inference.py`) et corrélation différée (`correlation.py`). |
-| **5. Visualisation & Alerting** | **Grafana + MS Teams** | Superposition des anomalies par annotations de régions, *drill-down* vers les logs et alerting par Webhook. |
+| **1. Collection & Standardization** | **OpenTelemetry Collector** | Unified ingestion (`mysql`, `hostmetrics`, `filelog` for slow & error logs) in **OTLP/JSON** format every 30s. |
+| **2. Streaming** | **Apache Kafka (KRaft)** | ZooKeeper-free event bus (`aiops-metrics`, `aiops-logs`) providing backpressure management. |
+| **3. Storage (Lakehouse)** | **ClickHouse** | Column-oriented storage (`MergeTree`) centralizing time-series metrics and logs in a unified repository (`aiops`). |
+| **4. Intelligence & RCA** | **Python, Pandas, Scikit-Learn** | Real-time preprocessing, **Isolation Forest** inference (`inference.py`), and delayed correlation (`correlation.py`). |
+| **5. Visualization & Alerting** | **Grafana + MS Teams** | Region-based anomaly overlays, contextual log drill-downs, and automated Webhook notifications. |
 
 ---
 
-## 🧠 Méthodologie Data Science & MLOps
+## 🧠 Data Science & MLOps Methodology
 
-### 1. Feature Engineering & Encodage Temporel
-* **Sélection métier :** 12 métriques à haute valeur prédictive (4 indicateurs système + 8 indicateurs MySQL : *buffer pool*, *row lock waits*, *tmp disk tables*, lectures/écritures, *threads*, etc.).
-* **Stationnarisation des compteurs :** Différenciation temporelle (`.diff()`) sur les compteurs cumulatifs pour isoler la charge instantanée sur chaque fenêtre de 30 secondes.
-* **Encodage cyclique de l'heure :** Transformation trigonométrique (`hour_sin`, `hour_cos`) permettant au modèle d'intégrer les cycles diurnes (heures pleines / heures creuses) sans discontinuité à minuit.
+### 1. Feature Engineering & Temporal Encoding
+* **Domain-Driven Feature Selection:** 12 high-value predictive metrics (4 host system indicators + 8 MySQL metrics: *buffer pool free*, *row lock waits*, *tmp disk tables*, read/write operations, *threads connected/running*, etc.).
+* **Counter Stationarization:** First-order temporal differencing (`.diff()`) applied to cumulative counters to isolate instantaneous workload per 30-second interval.
+* **Cyclical Time Encoding:** Trigonometric projection (`hour_sin`, `hour_cos`) enabling the model to capture diurnal traffic cycles (peak vs. off-peak hours) without midnight discontinuity.
 
-### 2. Modélisation Non Supervisée & Calibration Statistique
-* **Algorithme :** `IsolationForest` (`n_estimators=100`, `max_samples=512`, `contamination=0.01`, `random_state=42`).
-* **Baseline saine :** Entraînement sur **5 786 vecteurs** (~48h de trafic nominal simulé via *Sysbench OLTP*).
-* **Seuil critique sans biais :** Fixé statistiquement sur le score minimal observé sur la baseline saine ($S_c = -0.0753$) afin d'éliminer les fausses alertes tout en préservant une sensibilité maximale.
+### 2. Unsupervised Modeling & Statistical Threshold Calibration
+* **Algorithm:** `IsolationForest` (`n_estimators=100`, `max_samples=512`, `contamination=0.01`, `random_state=42`).
+* **Healthy Baseline:** Trained on **5,786 vectors** (~48 hours of nominal diurnal traffic simulated via *Sysbench OLTP*).
+* **Unbiased Critical Threshold:** Statistically calibrated from the minimum decision score observed on the healthy baseline ($S_c = -0.0753$) to eliminate background noise while preserving full sensitivity to true incidents.
 
-### 3. Corrélation Temporelle Différée (RCA)
-Pour résoudre le paradoxe chronologique lié à l'asynchronie entre métriques et logs, le module `correlation.py` applique :
-* **Une période de grâce et de regroupement de 10 minutes (600s)** pour fusionner les alertes consécutives en un amas d'incident unique (anti-*flapping*).
-* **Une fenêtre d'investigation glissante $[T - 5\text{ min}, T + 5\text{ min}]$** sur `aiops.logs` qualifiant automatiquement chaque incident :
-  * 🔴 **État `1` (Cause Base de Données) :** Corrélation positive avec des logs d'erreurs ou requêtes lentes + génération d'un lien de *drill-down* contextuel.
-  * 🟠 **État `-1` (Cause Infrastructure / Signal silencieux) :** Déviation avérée des métriques sans trace applicative dans le SGBD.
-  * ⚪ **État `0` (En attente) :** Anomalie nouvellement détectée en cours d'observation.
+### 3. Delayed Temporal Correlation (RCA)
+To resolve the chronological paradox caused by asynchrony between continuous metrics and discrete logs, `correlation.py` implements:
+* **10-Minute (600s) Grace Period & Incident Clustering:** Merges consecutive anomaly points into a single incident cluster to prevent alert flapping.
+* **Sliding Investigation Window $[T - 5\text{ min}, T + 5\text{ min}]$** over `aiops.logs` to automatically classify each incident:
+  * 🔴 **State `1` (Database-Related Root Cause):** Positive correlation with MySQL error logs or slow queries, generating a dynamic contextual *drill-down* link.
+  * 🟠 **State `-1` (Infrastructure Cause / Silent Signal):** Confirmed metric deviation with no corresponding DBMS log trace, pointing to underlying host/infrastructure issues.
+  * ⚪ **State `0` (Pending):** Newly detected anomaly awaiting completion of its observation window.
 
 ---
 
-## 📊 Résultats Expérimentaux
+## 📊 Experimental Results
 
-Évaluation réalisée sur un jeu de test de **2 659 observations** incluant deux scénarios d'injection de charge critique (*Sysbench* à 64 et 128 threads) :
+Evaluated on a test dataset of **2,659 observations** featuring two controlled fault-injection scenarios (*Sysbench* OLTP workloads at 64 and 128 concurrent threads):
 
-| Métrique | Seuil brut (`0.0`) | Seuil calibré (`-0.0753`) | Gain |
+| Metric | Raw Threshold (`0.0`) | Calibrated Threshold (`-0.0753`) | Impact |
 | :--- | :---: | :---: | :---: |
-| **Vrais Positifs (VP)** | 14 | **14** | 100 % des incidents détectés |
-| **Faux Positifs (FP)** | 61 | **1** | **-98,4 % de bruit opérationnel** |
-| **Précision** | 18,67 % | **93,33 %** | **+74,66 pts** |
-| **Rappel (Recall)** | 100,00 % | **100,00 %** | Aucun incident manqué (`FN = 0`) |
-| **Score $F_1$** | 31,46 % | **96,55 %** | **+65,09 pts** |
-| **ROC-AUC** | 0,999 | **0,999** | Séparabilité quasi parfaite |
+| **True Positives (TP)** | 14 | **14** | 100% of injected incidents captured |
+| **False Positives (FP)** | 61 | **1** | **-98.4% reduction in false alerts** |
+| **Precision** | 18.67% | **93.33%** | **+74.66 pts** |
+| **Recall** | 100.00% | **100.00%** | Zero missed incidents (`FN = 0`) |
+| **$F_1$-Score** | 31.46% | **96.55%** | **+65.09 pts** |
+| **ROC-AUC** | 0.999 | **0.999** | Near-perfect class separability |
 
-* **Performance MLOps :** Latence moyenne d'inférence de **15,32 ms** (soit **0,051 %** du cycle de 30s) et empreinte mémoire du modèle de **1,78 Mo**.
+* **MLOps Runtime Footprint:** Average inference latency of **15.32 ms** (**0.051%** of the 30s collection cycle) and serialized model size of **1.78 MB**.
 
-![Restitution Grafana et RCA](docs/grafana_rca_demo.png)
+![Grafana RCA & Drill-Down](docs/grafana_rca_demo.png)
 
 ---
 
-## 🚀 Installation & Démarrage Rapide
+## 🚀 Quickstart & Installation
 
-### Prérequis
+### Prerequisites
 * Docker / Podman & `docker-compose`
 * Python 3.10+
-* Instance MySQL cible (avec `slow_query_log` activé)
+* Target MySQL instance (with `slow_query_log` enabled)
 
-### 1. Lancer l'infrastructure (Kafka, ClickHouse, Grafana)
+### 1. Start the Infrastructure (Kafka, ClickHouse, Grafana)
 ```bash
 docker-compose up -d
