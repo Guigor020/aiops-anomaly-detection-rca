@@ -1,4 +1,4 @@
-# 🔍 AIOps Approach for Database Observability: Intelligent Anomaly Detection & Multi-Source Correlation (RCA)
+# 🔍 AIOps approach for observability of IT and Telecoms Operations: Intelligent detection anomalies by multi-source correlation
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Isolation%20Forest-orange.svg)
