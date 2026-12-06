@@ -69,7 +69,7 @@ Evaluated on a test dataset of **2,659 observations** featuring two controlled f
 
 * **MLOps Runtime Footprint:** Average inference latency of **15.32 ms** (**0.051%** of the 30s collection cycle) and serialized model size of **1.78 MB**.
 
-![Grafana RCA & Drill-Down](docs/grafana_rca_demo.png)
+<img width="376" height="139" alt="Screenshot 2026-12-06 234929" src="https://github.com/user-attachments/assets/3f62139a-bee1-4874-92c8-6862bd1a280b" />
 
 ---
 
