@@ -1,3 +1,4 @@
+
 # 🔍 AIOps approach for observability of IT and Telecoms Operations: Intelligent detection anomalies by multi-source correlation
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
@@ -8,7 +9,7 @@
 ![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800.svg)
 
 ## 📌 Project Overview
-
+<img width="676" height="385" alt="Screenshot 2026-12-06 234335" src="https://github.com/user-attachments/assets/3a2429e0-f5b2-43a7-9812-326bea3b90fc" />
 Modern IT and telecom infrastructures generate massive volumes of telemetry data. Traditional monitoring approaches—often siloed and reliant on static thresholds—struggle to detect gradual performance drifts and trigger severe **Alert Fatigue**, driving up Mean Time to Resolution (**MTTR**).
 
 Developed as part of a **Master's Thesis in Data Science & Artificial Intelligence** (Université Mundiapolis), this project implements a **modular five-layer AIOps architecture** tailored for database servers (**MySQL**), combining:
